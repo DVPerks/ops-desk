@@ -273,3 +273,13 @@ No public production deployment is claimed at this stage.
 OpsDesk is a portfolio engineering project intended to demonstrate end-to-end application development: modern React and TypeScript architecture, accessible UI design, server-side business logic, REST API design, relational database modeling, and automated software quality practices.
 
 The emphasis is on building a maintainable application and documenting meaningful technical decisions rather than maximizing feature count or introducing unnecessary infrastructure.
+
+## Copyright
+
+Copyright © 2026 Drake Perkins. All rights reserved.
+
+This project is publicly available for portfolio
+and educational review. No permission is granted
+to reuse, modify, or distribute the source code
+without prior written authorization, except as
+permitted by applicable law and GitHub's Terms of Service.
