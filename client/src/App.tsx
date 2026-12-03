@@ -13,12 +13,36 @@ const routes: RouteObject[] = [
     path: "/",
     element: <AppLayout />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: "incidents", element: <IncidentsPage /> },
-      { path: "teams", element: <TeamsPage /> },
-      { path: "users", element: <UsersPage /> },
-      { path: "settings", element: <SettingsPage /> },
-      { path: "#", element: <NotFoundPage /> },
+      { 
+        index: true, 
+        element: <DashboardPage />,
+        handle: { title: "Dashboard" }, 
+      },
+      { 
+        path: "incidents", 
+        element: <IncidentsPage />,
+        handle: { title: "Incidents" },
+      },
+      { 
+        path: "teams", 
+        element: <TeamsPage />,
+        handle: { title: "Teams" },
+      },
+      { 
+        path: "users", 
+        element: <UsersPage />,
+        handle: { title: "Users" }, 
+      },
+      { 
+        path: "settings", 
+        element: <SettingsPage />,
+        handle: { title: "Settings" }, 
+      },
+      { 
+        path: "*", 
+        element: <NotFoundPage />,
+        handle: { title: "Page Not Found" }, 
+      },
     ],
   },
   
