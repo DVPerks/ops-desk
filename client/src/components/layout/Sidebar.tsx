@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router";
 import {
   type LucideIcon,
   Layers,
+  X,
   LayoutDashboard,
   Ticket,
   Users,
@@ -25,23 +26,47 @@ const navigationItems: NavigationItem[] = [
   { label: "Settings", path: "/settings", icon: Settings },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean;
+  onCloseSidebar: () => void;
+}
+
+export function Sidebar({ isOpen, onCloseSidebar}: SidebarProps) {
   return (
-    <aside className="w-60 shrink-0 min-h-screen bg-slate-900 text-white p-4 flex flex-col">
+    <aside 
+      id="primary-sidebar" 
+      className={`w-60 shrink-0
+        bg-slate-900 text-white p-4 flex-col
+        fixed top-0 left-0 z-50 h-dvh overflow-y-auto
+        md:static md:flex md:h-auto md:min-h-screen
+        ${isOpen ? "flex" : "hidden"}`}
+    >
       
-      <Link 
-        to="/" 
-        className="flex items-center gap-2 text-xl font-semibold mb-8
-          rounded-md focus-visible:outline-2
-          focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-      >
-        <Layers 
-          size={20} 
-          className="text-blue-400" 
-          aria-hidden="true"
-        />
-        OpsDesk
-      </Link>
+      <div className="flex justify-between items-center mb-8">
+        <Link 
+          to="/" 
+          className="flex items-center gap-2 text-xl font-semibold
+            rounded-md focus-visible:outline-2
+            focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        >
+          <Layers 
+            size={20} 
+            className="text-blue-400" 
+            aria-hidden="true"
+          />
+          OpsDesk
+        </Link>
+        <button
+          type="button"
+          onClick={onCloseSidebar}
+          className="flex md:hidden size-10 items-center justify-center
+              rounded-md hover:bg-slate-800
+              focus-visible:outline-2 focus-visible:outline-blue-600"
+          aria-label="Close navigation"
+        >
+          <X size={20} aria-hidden="true"/>
+        </button>
+      </div>
       <nav 
         aria-label="Primary navigation"
         className="flex flex-col gap-2"
