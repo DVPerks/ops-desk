@@ -6,8 +6,9 @@ import { Sidebar }  from "./Sidebar";
 export function AppLayout() {
   return (
     <>
-        <Header />
+        
         <Sidebar />
+        <Header />
         <Outlet />
     </>
 
