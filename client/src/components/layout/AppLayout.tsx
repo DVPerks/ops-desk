@@ -21,7 +21,14 @@ export function AppLayout() {
         onCloseSidebar={closeSidebar}
       />
 
-      <div className="flex flex-1 flex-col min-w-0">
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
+      <div className={`flex flex-1 flex-col min-w-0`}>
         <Header 
           isOpen={isSidebarOpen}
           onOpenSidebar={openSidebar} 

@@ -38,8 +38,8 @@ export function Sidebar({ isOpen, onCloseSidebar}: SidebarProps) {
       className={`w-60 shrink-0
         bg-slate-900 text-white p-4 flex-col
         fixed top-0 left-0 z-50 h-dvh overflow-y-auto
-        md:static md:flex md:h-auto md:min-h-screen
-        ${isOpen ? "flex" : "hidden"}`}
+        md:static md:h-auto md:min-h-screen
+        ${isOpen ? "flex" : "hidden"} md:flex`}
     >
       
       <div className="flex justify-between items-center mb-8">
@@ -48,6 +48,7 @@ export function Sidebar({ isOpen, onCloseSidebar}: SidebarProps) {
           className="flex items-center gap-2 text-xl font-semibold
             rounded-md focus-visible:outline-2
             focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          onClick={onCloseSidebar}
         >
           <Layers 
             size={20} 
@@ -87,6 +88,7 @@ export function Sidebar({ isOpen, onCloseSidebar}: SidebarProps) {
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`
             }
+            onClick={onCloseSidebar}
           >
             <Icon size={18} aria-hidden="true"/>
             {label}
