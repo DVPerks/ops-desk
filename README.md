@@ -6,23 +6,33 @@ Inspired by enterprise service desk platforms, OpsDesk focuses on maintainable a
 
 ## Project status
 
-**Current milestone: OPS-002 — Application shell and navigation**
+**Current milestone: OPS-003 — Dashboard and typed mock data**
 
-The frontend foundation is in place. Incident management, authentication, API integration, and database persistence are planned features, not currently available functionality.
+OpsDesk currently provides a frontend dashboard backed by fictional incident records. The application shell, responsive navigation, dashboard metrics, recent incidents table and an initial incident activity chart are implemented in submitted source. The chart is undergoing styling and accessibility work. The API, authentication, persistence and incident editing workflows are not implemented yet.
 
 | Area | Status |
 | --- | --- |
-| React, TypeScript, Vite, Tailwind CSS setup | Implemented |
-| Shared desktop layout, sidebar, and header | Implemented in source |
-| Nested routes, active navigation, and route-driven header titles | Implemented in source |
-| Mobile navigation state and open/close controls | In progress |
-| Responsive drawer, backdrop, and keyboard focus management | In progress |
-| Not-found route and navigation verification | Pending verification |
-| Dashboard and incident workflows | Planned |
-| REST API, authentication, and PostgreSQL | Planned |
-| Automated tests, CI/CD, and deployment | Planned |
+| React, TypeScript, Vite, Tailwind CSS, React Router | Implemented |
+| Shared shell, desktop navigation, mobile drawer and backdrop | Implemented; keyboard/focus QA pending |
+| Typed incident records and mock data | Implemented; final type/fixture consistency check pending |
+| Dashboard statistics and recent incidents | Implemented in source |
+| Reusable status and priority badges; recent incidents empty state | Implemented in source |
+| Seven-day activity aggregation and Recharts integration | Implemented in chart source; final page wiring and styling verification pending |
+| Incident list, detail, creation and editing | Planned |
+| API, authentication, PostgreSQL, tests and deployment | Planned |
 
-Implementation status reflects the current development milestone; full browser, accessibility, and build verification is still pending.
+The latest submitted source and development discussion inform this status. A complete repository build, browser verification, and accessibility audit have not been independently performed. See [design specification](docs/opsdesk-design-spec-v1.2.md) for implementation details and remaining acceptance criteria.
+
+## Current dashboard
+
+- **Open incidents:** records with `status === "open"`.
+- **Critical incidents:** critical-priority records that are neither resolved nor closed.
+- **In progress:** records with `status === "in-progress"`.
+- **Resolved this week:** resolved or closed records with a valid resolution timestamp between local Monday midnight and the current time.
+- **Recent incidents:** up to five records ordered by descending creation time, with readable priority/status badges, a link to the incident list and an empty-state message.
+- **Incident activity:** a responsive grouped bar chart in development, showing reported and resolved counts for the last seven local calendar days, including zero-activity days. The chart uses a date-keyed `Map` to aggregate counts efficiently.
+
+The dashboard consumes static fixtures, not live organizational data. Time-based metrics naturally change as fixture dates age. Resolution metrics use the current incident record and its stored resolution timestamp; a complete event history will be introduced later.
 
 ## Project scope
 
@@ -84,6 +94,7 @@ Planned business rules:
 | Routing | React Router (Data Mode) | In use |
 | Styling | Tailwind CSS v4 | In use |
 | Icons | Lucide React | In use |
+| Data visualization | Recharts | In use in chart source |
 | Local UI state | React hooks and typed props | In use |
 | Server state | TanStack Query | Proposed |
 | Forms and validation | React Hook Form, Zod | Proposed |
@@ -140,6 +151,8 @@ App (RouterProvider)
 
 Mobile navigation state is lifted into `AppLayout`, with explicit open and close callbacks passed to child components. React Router remains the source of truth for active navigation and page titles.
 
+The dashboard receives typed incident records through props. Feature components derive statistics, sort recent records without mutating the input, and aggregate activity into local date buckets. A generic `Badge` controls presentation while `PriorityBadge` and `StatusBadge` translate domain values into labels and color variants. The activity chart stores references to newly created buckets in a `Map`, so updates are reflected in the original array passed to Recharts. For N incidents and D days, this approach typically takes O(N + D) time and O(D) additional space, rather than O(N × D) repeated array searches. See the design specification for date handling and edge cases.
+
 ### Planned relational data model
 
 | Entity | Purpose |
@@ -156,17 +169,30 @@ The database design will use primary and foreign keys, constraints, migrations, 
 
 ## Repository structure
 
-The following shows the current frontend organization and intended repository expansion.
+The current frontend organization and intended expansion are shown below. The chart is being integrated into the dashboard; server and shared packages are future work.
 
 ```text
 ops-desk/
 ├── client/
 │   ├── src/
 │   │   ├── components/
-│   │   │   └── layout/
-│   │   │       ├── AppLayout.tsx
-│   │   │       ├── Header.tsx
-│   │   │       └── Sidebar.tsx
+│   │   │   ├── layout/
+│   │   │   │   ├── AppLayout.tsx
+│   │   │   │   ├── Header.tsx
+│   │   │   │   └── Sidebar.tsx
+│   │   │   └── ui/
+│   │   │       └── Badge.tsx
+│   │   ├── data/
+│   │   │   └── mockIncidents.ts
+│   │   ├── features/
+│   │   │   ├── dashboard/components/
+│   │   │   │   ├── DashboardStats.tsx
+│   │   │   │   ├── StatCard.tsx
+│   │   │   │   ├── IncidentActivityChart.tsx
+│   │   │   │   └── RecentIncidents.tsx
+│   │   │   └── incidents/components/
+│   │   │       ├── PriorityBadge.tsx
+│   │   │       └── StatusBadge.tsx
 │   │   ├── pages/
 │   │   │   ├── DashboardPage.tsx
 │   │   │   ├── IncidentsPage.tsx
@@ -174,14 +200,17 @@ ops-desk/
 │   │   │   ├── UsersPage.tsx
 │   │   │   ├── SettingsPage.tsx
 │   │   │   └── NotFoundPage.tsx
+│   │   ├── types/incident.ts
+│   │   ├── utils/date.ts
 │   │   ├── App.tsx
 │   │   ├── main.tsx
 │   │   └── index.css
 │   ├── package.json
 │   └── vite.config.ts
 ├── server/                 # Planned Node.js API
-├── shared/                 # Optional shared types and schemas
-├── docs/                   # Product and architecture documentation
+├── shared/                 # Optional future shared types and schemas
+├── docs/
+│   └── opsdesk-design-spec-v1.2.md
 └── README.md
 ```
 
@@ -189,7 +218,7 @@ ops-desk/
 
 | Route | Purpose | Scope |
 | --- | --- | --- |
-| `/` | Dashboard | Placeholder |
+| `/` | Dashboard | Mock-data dashboard; chart integration in progress |
 | `/incidents` | Incident list | Placeholder |
 | `/teams` | Team management | Placeholder |
 | `/users` | User management | Placeholder |
@@ -208,7 +237,7 @@ ops-desk/
 - Node.js and npm, using a Node.js version supported by the installed Vite version.
 - Git.
 
-A database, API keys, and backend server are not required for the current frontend milestone.
+A database, API keys, and backend server are not required for the current frontend milestone. Recharts should be recorded in `client/package.json` and the npm lockfile for reproducible installs.
 
 ### Run locally
 
@@ -231,7 +260,7 @@ npm run build
 npm run preview
 ```
 
-Run `npm run` to view the available project scripts, including any configured linting command. Backend setup instructions and environment variable documentation will be added when the API and database are implemented.
+Run `npm run` to view the available project scripts, including any configured linting command. If the lockfile is committed and synchronized with `package.json`, `npm ci` is an alternative to `npm install` for clean installs. Backend setup instructions and environment variable documentation will be added when the API and database are implemented.
 
 ## Engineering standards
 
@@ -249,8 +278,8 @@ Run `npm run` to view the available project scripts, including any configured li
 | Ticket | Milestone | Status |
 | --- | --- | --- |
 | OPS-001 | Initialize React, TypeScript, Vite, Router, and Tailwind | Complete |
-| OPS-002 | Application shell, routing, responsive navigation, accessibility, and verification | In progress |
-| OPS-003 | Dashboard and typed mock data | Planned |
+| OPS-002 | Application shell, routing, responsive navigation | Implemented; accessibility and QA follow-up |
+| OPS-003 | Dashboard and typed mock data | In progress — chart styling, accessibility, QA |
 | OPS-004 | Incident list and detail pages | Planned |
 | OPS-005 | Incident creation, validation, and status workflows | Planned |
 | OPS-006 | Node.js/Express API and PostgreSQL integration | Planned |
@@ -273,13 +302,3 @@ No public production deployment is claimed at this stage.
 OpsDesk is a portfolio engineering project intended to demonstrate end-to-end application development: modern React and TypeScript architecture, accessible UI design, server-side business logic, REST API design, relational database modeling, and automated software quality practices.
 
 The emphasis is on building a maintainable application and documenting meaningful technical decisions rather than maximizing feature count or introducing unnecessary infrastructure.
-
-## Copyright
-
-Copyright © 2026 Drake Perkins. All rights reserved.
-
-This project is publicly available for portfolio
-and educational review. No permission is granted
-to reuse, modify, or distribute the source code
-without prior written authorization, except as
-permitted by applicable law and GitHub's Terms of Service.
