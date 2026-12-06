@@ -1,8 +1,23 @@
-import { DashboardStats } from "../features/dashboard/components/DashboardStats";
+import { useState, useEffect } from "react";
+
 import { mockIncidents } from "../data/mockIncidents";
+import { DashboardStats } from "../features/dashboard/components/DashboardStats";
+import { RecentIncidents } from "../features/dashboard/components/RecentIncidents";
+import { IncidentActivityChart } from "../features/dashboard/components/IncidentActivityChart";
 
 
 export default function DashboardPage() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
+
   return (
     <div className="space-y-6">
       <div>
@@ -15,7 +30,11 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <DashboardStats incidents={mockIncidents} />
+      <DashboardStats incidents={mockIncidents} now={now}/>
+
+      <IncidentActivityChart incidents={mockIncidents} now={now}/>
+
+      <RecentIncidents incidents={mockIncidents}/>
     </div>
   );
 }

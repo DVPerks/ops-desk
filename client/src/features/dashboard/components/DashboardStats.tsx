@@ -11,32 +11,13 @@ import { StatCard } from "./StatCard";
 
 interface DashboardStatsProps {
   incidents: Incident[];
+  now: Date;
 }
 
-// function resolveIncident(incidentId: string) {
-//   const timestamp = new Date().toISOString();
-
-//   setIncidents(prev =>
-//     prev.map(incident =>
-//       incident.id === incidentId
-//         ? {
-//             ...incident,
-//             status: "resolved",
-//             resolvedAt: timestamp,
-//             updatedAt: timestamp
-//           }
-//         : incident
-//     )
-//   );
-// }
-
-// function deleteIncident(incidentId: string) {
-//   setIncidents(prev =>
-//     prev.filter(incident => incident.id !== incidentId)
-//   );
-// }
-
-export function DashboardStats({incidents}: DashboardStatsProps) {
+export function DashboardStats({
+  incidents,
+  now,
+}: DashboardStatsProps) {
 
   const stats = useMemo(() => {
   
@@ -63,7 +44,6 @@ export function DashboardStats({incidents}: DashboardStatsProps) {
     };
   }, [incidents]);
 
-  const now = new Date();
   const startOfWeek = getStartOfWeek(now);
 
   const thisWeekResolvedIncidents = incidents.filter((incident) => {
@@ -113,7 +93,6 @@ export function DashboardStats({incidents}: DashboardStatsProps) {
         icon={CircleCheck}
         variant="green"
       />
-
     </div>
   );
 }
