@@ -1,6 +1,7 @@
 import { useMemo, memo } from "react";
 import type { Incident } from "../../../types/incident";
-import { getLocalDateKey } from "../../../utils/date";
+import { formatLocalDate } from "../../../utils/date";
+import { getIncidentActivity } from "../utils/getIncidentActivity";
 import {
   BarChart,
   Bar,
@@ -15,60 +16,15 @@ interface IncidentActivityChartProps {
   incidents: Incident[];
   todayKey: string;
 }
-interface DailyActivity {
-  date: string;
-  reported: number;
-  resolved: number;
-}
 
 export const IncidentActivityChart = memo(function IncidentActivityChart({
   incidents,
   todayKey,
 }: IncidentActivityChartProps) {
-  const activityData = useMemo(() => {
-    const today = new Date(`${todayKey}T00:00:00`);
-
-    const data: DailyActivity[] = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(today);
-
-      date.setDate(today.getDate() - (6 - index));
-
-      return {
-        date: getLocalDateKey(date),
-        reported: 0,
-        resolved: 0,
-      };
-    });
-
-    const activityMap = new Map<string, DailyActivity>(
-      data.map((day) => [day.date, day]),
-    );
-
-    incidents.forEach((incident) => {
-      const createdDate = getLocalDateKey(new Date(incident.createdAt));
-
-      const reportedBucket = activityMap.get(createdDate);
-
-      if (reportedBucket) {
-        reportedBucket.reported++;
-      }
-
-      if (
-        (incident.status === "resolved" || incident.status === "closed") &&
-        incident.resolvedAt
-      ) {
-        const resolvedDate = getLocalDateKey(new Date(incident.resolvedAt));
-
-        const resolvedBucket = activityMap.get(resolvedDate);
-
-        if (resolvedBucket) {
-          resolvedBucket.resolved++;
-        }
-      }
-    });
-
-    return data;
-  }, [incidents, todayKey]);
+  const activityData = useMemo(
+    () => getIncidentActivity(incidents, todayKey),
+    [incidents, todayKey],
+  );
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6">
@@ -76,7 +32,7 @@ export const IncidentActivityChart = memo(function IncidentActivityChart({
         <h2 className="text-lg font-semibold text-slate-900">
           Incident activity
         </h2>
-        <span className="text-slate-400 text-xs">Last 7 days</span>
+        <span className="text-slate-600 text-xs">Last 7 days</span>
       </div>
       <ResponsiveContainer width="100%" height={280}>
         <BarChart data={activityData}>
@@ -87,17 +43,12 @@ export const IncidentActivityChart = memo(function IncidentActivityChart({
           />
           <XAxis
             dataKey="date"
-            //tickFormatter={formatWeekday}
             tick={{ fill: "#64748b", fontSize: 12 }}
             axisLine={{ stroke: "#e2e8f0" }}
             tickLine={false}
-            tickFormatter={(value: string) => {
-              const date = new Date(`${value}T00:00:00`);
-
-              return date.toLocaleDateString("en-US", {
-                weekday: "short",
-              });
-            }}
+            tickFormatter={(value: string) =>
+              formatLocalDate(value, { weekday: "short" })
+            }
           />
           <YAxis
             allowDecimals={false}
@@ -105,16 +56,16 @@ export const IncidentActivityChart = memo(function IncidentActivityChart({
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip 
-            labelFormatter={(value) => {
-              const date = new Date(`${value}T00:00:00`);
-
-              return date.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-              });
-            }}
+          <Tooltip
+            labelFormatter={(value) =>
+              typeof value === "string"
+                ? formatLocalDate(value, {
+                    weekday: "long",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : value
+            }
           />
           <Legend iconType="circle" />
           <Bar
@@ -131,6 +82,61 @@ export const IncidentActivityChart = memo(function IncidentActivityChart({
           />
         </BarChart>
       </ResponsiveContainer>
+      <details className="mt-4 border-t border-slate-200 pt-4">
+        <summary
+          className="cursor-pointer rounded-sm text-sm font-medium 
+          text-slate-600 hover:text-slate-900
+          focus-visible:outline-2 focus-visible:outline-offset-2
+        focus-visible:outline-blue-600"
+        >
+          View activity data
+        </summary>
+        <div className="mt-3 overflow-x-auto rounded-md border border-slate-200">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">
+              Daily reported and resolved incidents over the last seven days
+            </caption>
+            <thead className="bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Date
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-medium text-right tabular-nums"
+                >
+                  Reported
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-medium text-right tabular-nums"
+                >
+                  Resolved
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 text-slate-700">
+              {activityData.map((day) => (
+                <tr key={day.date} className="hover:bg-slate-50">
+                  <th scope="row" className="px-4 py-3">
+                    {formatLocalDate(day.date, {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </th>
+                  <td className="px-4 py-3 text-right tabular-nums">
+                    {day.reported}
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums">
+                    {day.resolved}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   );
 });

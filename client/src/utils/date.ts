@@ -16,3 +16,13 @@ export function getLocalDateKey(date: Date): string {
 
   return `${year}-${month}-${day}`;
 }
+
+export function formatLocalDate(
+  dateKey: string,
+  options: Intl.DateTimeFormatOptions,
+  locale: string = "en-US"
+): string {
+  const date = new Date(`${dateKey}T00:00:00`);
+
+  return date.toLocaleDateString(locale, options);
+}
