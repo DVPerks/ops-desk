@@ -1,3 +1,4 @@
+import { useMemo, memo } from "react";
 import type { Incident } from "../../../types/incident";
 import { getLocalDateKey } from "../../../utils/date";
 import {
@@ -9,10 +10,10 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-} from 'recharts';
+} from "recharts";
 interface IncidentActivityChartProps {
   incidents: Incident[];
-  now: Date;
+  todayKey: string;
 }
 interface DailyActivity {
   date: string;
@@ -20,129 +21,116 @@ interface DailyActivity {
   resolved: number;
 }
 
-
-export function IncidentActivityChart({
+export const IncidentActivityChart = memo(function IncidentActivityChart({
   incidents,
-  now,
+  todayKey,
 }: IncidentActivityChartProps) {
+  const activityData = useMemo(() => {
+    const today = new Date(`${todayKey}T00:00:00`);
 
-  const activityData: DailyActivity[] = Array.from(
-    { length: 7 },
-    (_, index) => {
-      const date = new Date(now);
+    const data: DailyActivity[] = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(today);
 
-      date.setDate(now.getDate() - (6 - index));
+      date.setDate(today.getDate() - (6 - index));
 
       return {
         date: getLocalDateKey(date),
         reported: 0,
         resolved: 0,
       };
-    }
-  );
+    });
 
-
-  console.log(activityData);
-
-  
-  const activityMap = new Map<string, DailyActivity>(
-    activityData.map(day => [day.date, day])
-  );
-  
-  incidents.forEach(incident => {
-    const createdDate = getLocalDateKey(
-      new Date(incident.createdAt)
+    const activityMap = new Map<string, DailyActivity>(
+      data.map((day) => [day.date, day]),
     );
 
-    const reportedBucket = activityMap.get(createdDate);
+    incidents.forEach((incident) => {
+      const createdDate = getLocalDateKey(new Date(incident.createdAt));
 
-    if (reportedBucket) {
-      reportedBucket.reported++;
-    }
+      const reportedBucket = activityMap.get(createdDate);
 
-    if (
-      (incident.status === "resolved" || incident.status === "closed") &&
-      incident.resolvedAt
-    ) {
-      const resolvedDate = getLocalDateKey(
-        new Date(incident.resolvedAt)
-      );
-
-      const resolvedBucket = activityMap.get(resolvedDate);
-      
-      if (resolvedBucket) {
-        resolvedBucket.resolved++;
+      if (reportedBucket) {
+        reportedBucket.reported++;
       }
-    }
-  });
 
-  console.table(activityData);
+      if (
+        (incident.status === "resolved" || incident.status === "closed") &&
+        incident.resolvedAt
+      ) {
+        const resolvedDate = getLocalDateKey(new Date(incident.resolvedAt));
 
-  // incidents.forEach(incident => {
-  //   const createdDate = getLocalDateKey(
-  //     new Date(incident.createdAt)
-  //   );
+        const resolvedBucket = activityMap.get(resolvedDate);
 
-  //   const reportedBucket = activityData.find(
-  //     day => day.date === createdDate
-  //   );
+        if (resolvedBucket) {
+          resolvedBucket.resolved++;
+        }
+      }
+    });
 
-  //   if (reportedBucket) {
-  //     reportedBucket.reported++;
-  //   }
+    return data;
+  }, [incidents, todayKey]);
 
-  //   if (
-  //     (incident.status === "resolved" || incident.status === "closed") &&
-  //     incident.resolvedAt
-  //   ) {
-  //     const resolvedDate = getLocalDateKey(
-  //       new Date(incident.resolvedAt)
-  //     );
-
-  //     const resolvedBucket = activityData.find(
-  //       day => day.date === resolvedDate
-  //     );
-
-  //     if (resolvedBucket) {
-  //       resolvedBucket.resolved++;
-  //     }
-  //   }
-  // });
-  
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">
-        Incident activity
-      </h2>
+      <div className="flex justify-between mb-3">
+        <h2 className="text-lg font-semibold text-slate-900">
+          Incident activity
+        </h2>
+        <span className="text-slate-400 text-xs">Last 7 days</span>
+      </div>
       <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={activityData}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false}/>
-        <XAxis 
-          dataKey="date"
-          //tickFormatter={formatWeekday}
-          tick={{ fill: '#64748b', fontSize: 12 }}
-          axisLine={{ stroke: '#e2e8f0' }}
-          tickLine={false}
-          tickFormatter={(value: string) => {
-            const date = new Date(`${value}T00:00:00`);
+        <BarChart data={activityData}>
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="#e2e8f0"
+            vertical={false}
+          />
+          <XAxis
+            dataKey="date"
+            //tickFormatter={formatWeekday}
+            tick={{ fill: "#64748b", fontSize: 12 }}
+            axisLine={{ stroke: "#e2e8f0" }}
+            tickLine={false}
+            tickFormatter={(value: string) => {
+              const date = new Date(`${value}T00:00:00`);
 
-            return date.toLocaleDateString("en-US", {
-              weekday: "short",
-          });
-}}
-        />
-        <YAxis 
-          allowDecimals={false}
-          tick={{ fill: '#64748b', fontSize: 12 }}
-          axisLine={false}
-          tickLine={false}
-        />
-        <Tooltip />
-        <Legend />
-        <Bar dataKey="reported" fill="#2563eb" name="Reported" radius={[4, 4, 0, 0]}/>
-        <Bar dataKey="resolved" fill="#16a34a" name="Resolved" radius={[4, 4, 0, 0]}/>
-      </BarChart>
-    </ResponsiveContainer>
+              return date.toLocaleDateString("en-US", {
+                weekday: "short",
+              });
+            }}
+          />
+          <YAxis
+            allowDecimals={false}
+            tick={{ fill: "#64748b", fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip 
+            labelFormatter={(value) => {
+              const date = new Date(`${value}T00:00:00`);
+
+              return date.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "short",
+                day: "numeric",
+              });
+            }}
+          />
+          <Legend iconType="circle" />
+          <Bar
+            dataKey="reported"
+            fill="#2563eb"
+            name="Reported"
+            radius={[4, 4, 0, 0]}
+          />
+          <Bar
+            dataKey="resolved"
+            fill="#16a34a"
+            name="Resolved"
+            radius={[4, 4, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
-}
+});
