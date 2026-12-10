@@ -38,7 +38,7 @@ export function Sidebar({ isOpen, onCloseSidebar}: SidebarProps) {
       className={`w-60 shrink-0
         bg-slate-900 text-white p-4 flex-col
         fixed top-0 left-0 z-50 h-dvh overflow-y-auto
-        md:static md:h-auto md:min-h-screen
+        md:sticky md:top-0 md:self-start
         ${isOpen ? "flex" : "hidden"} md:flex`}
     >
       

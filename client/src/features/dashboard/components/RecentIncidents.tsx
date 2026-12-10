@@ -40,6 +40,7 @@ export function RecentIncidents({ incidents }: RecentIncidentsProps) {
 
       <div className="overflow-x-auto mt-4">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Recent incidents</caption>
           <thead className="bg-slate-50">
             <tr>
               <th scope="col" className="px-4 py-3">Incident</th>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { IncidentProvider } from "../../features/incidents/context/IncidentProvider";
 
 export function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -35,7 +36,9 @@ export function AppLayout() {
         />
 
         <main className="flex-1 bg-slate-50 p-6">
-          <Outlet />
+          <IncidentProvider>
+            <Outlet />
+          </IncidentProvider>
         </main>
       </div>
     </div>

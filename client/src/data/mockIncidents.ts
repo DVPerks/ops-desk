@@ -1,5 +1,15 @@
 import type { Incident } from "../types/incident";
 
+// Anchor demo timestamps once per application load, not on each render.
+const referenceDate = new Date();
+
+function daysAgo(days: number): string {
+  const date = new Date(referenceDate);
+  date.setDate(date.getDate() - days);
+
+  return date.toISOString();
+}
+
 export const mockIncidents: Incident[] = [
   {
     id: "INC-1001",
@@ -12,8 +22,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-001",
     assigneeId: "USR-003",
     teamId: "TEAM-001",
-    createdAt: "2025-03-08T09:15:00Z",
-    updatedAt: "2025-03-08T09:30:00Z",
+    createdAt: daysAgo(1),
+    updatedAt: daysAgo(0),
     resolvedAt: null,
   },
   {
@@ -27,8 +37,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-001",
     assigneeId: null,
     teamId: null,
-    createdAt: "2025-03-08T09:15:00Z",
-    updatedAt: "2025-03-08T09:30:00Z",
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(2),
     resolvedAt: null,
   },
   {
@@ -41,8 +51,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-002",
     assigneeId: "USR-004",
     teamId: "TEAM-002",
-    createdAt: "2026-12-03T14:00:00Z",
-    updatedAt: "2026-12-03T14:20:00Z",
+    createdAt: daysAgo(5),
+    updatedAt: daysAgo(4),
     resolvedAt: null,
   },
   {
@@ -55,8 +65,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-003",
     assigneeId: "USR-005",
     teamId: "TEAM-001",
-    createdAt: "2026-12-03T13:10:00Z",
-    updatedAt: "2026-12-03T16:45:00Z",
+    createdAt: daysAgo(6),
+    updatedAt: daysAgo(2),
     resolvedAt: null,
   },
   {
@@ -69,8 +79,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-004",
     assigneeId: "USR-006",
     teamId: "TEAM-003",
-    createdAt: "2026-12-02T18:05:00Z",
-    updatedAt: "2026-12-02T18:25:00Z",
+    createdAt: daysAgo(0),
+    updatedAt: daysAgo(0),
     resolvedAt: null,
   },
   {
@@ -83,9 +93,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-005",
     assigneeId: "USR-004",
     teamId: "TEAM-002",
-    createdAt: "2026-12-02T14:30:00Z",
-    updatedAt: "2026-12-03T10:20:00Z",
-    resolvedAt: "2026-12-03T10:20:00Z",
+    createdAt: daysAgo(5),
+    updatedAt: daysAgo(4),
+    resolvedAt: daysAgo(4),
   },
   {
     id: "INC-1007",
@@ -97,9 +107,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-002",
     assigneeId: "USR-003",
     teamId: "TEAM-001",
-    createdAt: "2026-12-01T13:00:00Z",
-    updatedAt: "2026-12-02T15:00:00Z",
-    resolvedAt: "2026-12-01T17:30:00Z",
+    createdAt: daysAgo(10),
+    updatedAt: daysAgo(5),
+    resolvedAt: daysAgo(6),
   },
   {
     id: "INC-1008",
@@ -111,8 +121,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-006",
     assigneeId: null,
     teamId: null,
-    createdAt: "2026-12-03T17:05:00Z",
-    updatedAt: "2026-12-03T17:05:00Z",
+    createdAt: daysAgo(0),
+    updatedAt: daysAgo(0),
     resolvedAt: null,
   },
   {
@@ -125,8 +135,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-007",
     assigneeId: "USR-003",
     teamId: "TEAM-001",
-    createdAt: "2026-12-01T15:40:00Z",
-    updatedAt: "2026-12-02T16:10:00Z",
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(1),
     resolvedAt: null,
   },
   {
@@ -139,9 +149,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-006",
     assigneeId: "USR-006",
     teamId: "TEAM-003",
-    createdAt: "2026-11-30T14:10:00Z",
-    updatedAt: "2026-12-01T11:45:00Z",
-    resolvedAt: "2026-12-01T11:45:00Z",
+    createdAt: daysAgo(8),
+    updatedAt: daysAgo(4),
+    resolvedAt: daysAgo(4),
   },
   {
     id: "INC-1011",
@@ -153,9 +163,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-001",
     assigneeId: "USR-004",
     teamId: "TEAM-002",
-    createdAt: "2026-11-27T10:15:00Z",
-    updatedAt: "2026-11-28T15:00:00Z",
-    resolvedAt: "2026-11-27T16:30:00Z",
+    createdAt: daysAgo(9),
+    updatedAt: daysAgo(2),
+    resolvedAt: daysAgo(3),
   },
   {
     id: "INC-1012",
@@ -167,8 +177,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-005",
     assigneeId: null,
     teamId: null,
-    createdAt: "2026-12-03T08:00:00Z",
-    updatedAt: "2026-12-03T08:00:00Z",
+    createdAt: daysAgo(4),
+    updatedAt: daysAgo(4),
     resolvedAt: null,
   },
   {
@@ -181,9 +191,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-003",
     assigneeId: "USR-005",
     teamId: "TEAM-001",
-    createdAt: "2026-11-28T13:00:00Z",
-    updatedAt: "2026-11-30T16:00:00Z",
-    resolvedAt: "2026-11-29T12:00:00Z",
+    createdAt: daysAgo(3),
+    updatedAt: daysAgo(0),
+    resolvedAt: daysAgo(1),
   },
   {
     id: "INC-1014",
@@ -195,8 +205,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-002",
     assigneeId: "USR-006",
     teamId: "TEAM-003",
-    createdAt: "2026-12-02T11:20:00Z",
-    updatedAt: "2026-12-02T14:00:00Z",
+    createdAt: daysAgo(12),
+    updatedAt: daysAgo(7),
     resolvedAt: null,
   },
   {
@@ -209,9 +219,9 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-007",
     assigneeId: "USR-004",
     teamId: "TEAM-002",
-    createdAt: "2026-11-26T14:00:00Z",
-    updatedAt: "2026-11-27T13:30:00Z",
-    resolvedAt: "2026-11-27T13:30:00Z",
+    createdAt: daysAgo(5),
+    updatedAt: daysAgo(1),
+    resolvedAt: daysAgo(1),
   },
   {
     id: "INC-1016",
@@ -223,8 +233,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-004",
     assigneeId: "USR-005",
     teamId: "TEAM-001",
-    createdAt: "2026-12-03T12:10:00Z",
-    updatedAt: "2026-12-03T15:30:00Z",
+    createdAt: daysAgo(4),
+    updatedAt: daysAgo(2),
     resolvedAt: null,
   },
   {
@@ -237,8 +247,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-008",
     assigneeId: null,
     teamId: null,
-    createdAt: "2026-11-29T16:00:00Z",
-    updatedAt: "2026-11-29T16:00:00Z",
+    createdAt: daysAgo(1),
+    updatedAt: daysAgo(1),
     resolvedAt: null,
   },
   {
@@ -251,8 +261,8 @@ export const mockIncidents: Incident[] = [
     reporterId: "USR-008",
     assigneeId: "USR-004",
     teamId: "TEAM-002",
-    createdAt: "2026-12-01T10:15:00Z",
-    updatedAt: "2026-12-02T17:45:00Z",
-    resolvedAt: "2026-12-02T17:45:00Z",
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(0),
+    resolvedAt: daysAgo(0),
   },
 ];
