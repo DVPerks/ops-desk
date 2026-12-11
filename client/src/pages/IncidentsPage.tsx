@@ -1,9 +1,25 @@
+import { useState, useMemo } from "react";
 import { useIncidents } from "../features/incidents/hooks/useIncidents";
 import { IncidentTable } from "../features/incidents/components/IncidentTable";
+import type { IncidentFilterValues } from "../features/incidents/types/filters";
+import { filterIncidents } from "../features/incidents/utils/filterIncidents";
+import { IncidentFilters } from "../features/incidents/components/IncidentFilters";
 import { Plus } from "lucide-react";
 
 export default function IncidentsPage() {
   const { incidents } = useIncidents();
+
+  const [filters, setFilters] = useState<IncidentFilterValues>({
+    search: "",
+    status: "all",
+    priority: "all",
+    category: "all",
+  });
+
+  const filteredIncidents = useMemo(
+    () => filterIncidents(incidents, filters),
+    [incidents, filters]
+  );
 
   return (
     <div className="space-y-6">
@@ -31,7 +47,12 @@ export default function IncidentsPage() {
         </button>
       </div>
 
-      <IncidentTable incidents={incidents} />
+      <IncidentFilters
+        filters={filters}
+        onChange={setFilters}
+      />
+
+      <IncidentTable incidents={filteredIncidents} />
     </div>
   );
 }
