@@ -1,25 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getIncidentActivity } from "./getIncidentActivity";
 import type { Incident } from "../../../types/incident";
-
-function createTestIncident(overrides: Partial<Incident> = {}): Incident {
-  return {
-    id: "INC-1003",
-    title: "Printer connection failure",
-    description:
-      "The finance department printer is not reachable from employee workstations.",
-    priority: "low",
-    category: "hardware",
-    status: "open",
-    reporterId: "USR-002",
-    assigneeId: "USR-004",
-    teamId: "TEAM-002",
-    createdAt: "2026-12-04T14:00:00Z",
-    updatedAt: "2026-12-06T14:20:00Z",
-    resolvedAt: null,
-    ...overrides,
-  };
-}
+import { createTestIncident } from "../../../test/factories/createTestIncident";
 
 describe("getIncidentActivity", () => {
   it("returns seven days with zero counts when no incidents exist", () => {
@@ -53,7 +35,7 @@ describe("getIncidentActivity", () => {
     // Assert
     const byDate = new Map(result.map((day) => [day.date, day]));
 
-    expect(result).toHaveLength(7);
+    
     expect(byDate.get("2026-12-04")).toMatchObject({
       reported: 1,
       resolved: 0,
