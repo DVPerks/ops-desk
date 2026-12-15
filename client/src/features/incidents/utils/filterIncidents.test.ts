@@ -33,7 +33,6 @@ describe("filterIncidents", () => {
 
     // Assert
     expect(result).toEqual([]);
-
   });
   it("returns only incidents matching the search query by title", () => {
     // Arrange
@@ -96,9 +95,7 @@ describe("filterIncidents", () => {
     const result = filterIncidents(incidents, filters);
 
     // Assert
-    expect(result.map((incident) => incident.id)).toEqual([
-      "INC-1003",
-    ]);
+    expect(result.map((incident) => incident.id)).toEqual(["INC-1003"]);
   });
   it("returns only incidents matching the search query ignoring surrounding white space", () => {
     // Arrange
@@ -161,9 +158,7 @@ describe("filterIncidents", () => {
     const result = filterIncidents(incidents, filters);
 
     // Assert
-    expect(result.map((incident) => incident.id)).toEqual([
-      "INC-1001",
-    ]);
+    expect(result.map((incident) => incident.id)).toEqual(["INC-1001"]);
   });
   it("returns only incidents matching the search query only by assignee id", () => {
     // Arrange
@@ -196,33 +191,30 @@ describe("filterIncidents", () => {
     const result = filterIncidents(incidents, filters);
 
     // Assert
-    expect(result.map((incident) => incident.id)).toEqual([
-      "INC-1002",
-    ]);
+    expect(result.map((incident) => incident.id)).toEqual(["INC-1002"]);
   });
-  
   it("returns only incidents matching the selected status", () => {
     // Arrange
     const incidents = [
       createTestIncident({
         id: "INC-1001",
-        status: "assigned"
+        status: "assigned",
       }),
       createTestIncident({
         id: "INC-1002",
-        status: "assigned"
+        status: "assigned",
       }),
       createTestIncident({
         id: "INC-1003",
-        status: "closed"
+        status: "closed",
       }),
       createTestIncident({
         id: "INC-1004",
-        status: "open"
+        status: "open",
       }),
       createTestIncident({
         id: "INC-1005",
-        status: "in-progress"
+        status: "in-progress",
       }),
     ];
     const filters: IncidentFilterValues = {
@@ -238,5 +230,219 @@ describe("filterIncidents", () => {
       "INC-1001",
       "INC-1002",
     ]);
+  });
+  it("returns only incidents matching the selected priority", () => {
+    // Arrange
+    const incidents = [
+      createTestIncident({
+        id: "INC-1001",
+        priority: "low",
+      }),
+      createTestIncident({
+        id: "INC-1002",
+        priority: "high",
+      }),
+      createTestIncident({
+        id: "INC-1003",
+        priority: "high",
+      }),
+      createTestIncident({
+        id: "INC-1004",
+        priority: "medium",
+      }),
+      createTestIncident({
+        id: "INC-1005",
+        priority: "high",
+      }),
+    ];
+    const filters: IncidentFilterValues = {
+      ...defaultFilters,
+      priority: "high",
+    };
+
+    // Act
+    const result = filterIncidents(incidents, filters);
+
+    // Assert
+    expect(result.map((incident) => incident.id)).toEqual([
+      "INC-1002",
+      "INC-1003",
+      "INC-1005",
+    ]);
+  });
+  it("returns only incidents matching the selected category", () => {
+    // Arrange
+    const incidents = [
+      createTestIncident({
+        id: "INC-1001",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1002",
+        category: "infrastructure",
+      }),
+      createTestIncident({
+        id: "INC-1003",
+        category: "other",
+      }),
+      createTestIncident({
+        id: "INC-1004",
+        category: "hardware",
+      }),
+      createTestIncident({
+        id: "INC-1005",
+        category: "security",
+      }),
+    ];
+    const filters: IncidentFilterValues = {
+      ...defaultFilters,
+      category: "hardware",
+    };
+
+    // Act
+    const result = filterIncidents(incidents, filters);
+
+    // Assert
+    expect(result.map((incident) => incident.id)).toEqual(["INC-1004"]);
+  });
+  it("returns only incidents matching the selected combined filters: status, priority, and category", () => {
+    // Arrange
+    const incidents = [
+      createTestIncident({
+        id: "INC-1001",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1002",
+        status: "open",
+        priority: "low",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1003",
+        status: "assigned",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1004",
+        status: "open",
+        priority: "high",
+        category: "hardware",
+      }),
+      createTestIncident({
+        id: "INC-1005",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+    ];
+    const filters: IncidentFilterValues = {
+      ...defaultFilters,
+      status: "open",
+      priority: "high",
+      category: "network",
+    };
+
+    // Act
+    const result = filterIncidents(incidents, filters);
+
+    // Assert
+    expect(result.map((incident) => incident.id)).toEqual(["INC-1001", "INC-1005"]);
+  });
+  it("returns only incidents matching the selected combined filters: status, priority, and category", () => {
+    // Arrange
+    const incidents = [
+      createTestIncident({
+        id: "INC-1001",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1002",
+        status: "open",
+        priority: "low",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1003",
+        status: "assigned",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1004",
+        status: "open",
+        priority: "high",
+        category: "hardware",
+      }),
+      createTestIncident({
+        id: "INC-1005",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+    ];
+    const filters: IncidentFilterValues = {
+      ...defaultFilters,
+      status: "closed",
+      priority: "high",
+      category: "network",
+    };
+
+    // Act
+    const result = filterIncidents(incidents, filters);
+
+    // Assert
+    expect(result).toEqual([]);
+  });
+  it("returns only incidents matching the selected combined filters: status, priority, and category", () => {
+    // Arrange
+    const incidents = [
+      createTestIncident({
+        id: "INC-1001",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1002",
+        status: "open",
+        priority: "low",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1003",
+        status: "assigned",
+        priority: "high",
+        category: "network",
+      }),
+      createTestIncident({
+        id: "INC-1004",
+        status: "open",
+        priority: "high",
+        category: "hardware",
+      }),
+      createTestIncident({
+        id: "INC-1005",
+        status: "open",
+        priority: "high",
+        category: "network",
+      }),
+    ];
+
+    const originalIncidents = structuredClone(incidents)
+
+
+
+    // Act
+    const result = filterIncidents(incidents, defaultFilters);
+
+    // Assert
+    expect(incidents).toEqual(originalIncidents);
+    expect(result).not.toBe(incidents);
   });
 });
