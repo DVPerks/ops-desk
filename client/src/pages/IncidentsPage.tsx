@@ -21,6 +21,12 @@ export default function IncidentsPage() {
     [incidents, filters]
   );
 
+  const isFiltered =
+  filters.search.trim() !== "" ||
+  filters.status !== "all" ||
+  filters.priority !== "all" ||
+  filters.category !== "all";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -52,7 +58,11 @@ export default function IncidentsPage() {
         onChange={setFilters}
       />
 
-      <IncidentTable incidents={filteredIncidents} />
+      <span className="text-sm text-slate-600" role="status">
+        Showing {filteredIncidents.length} of {incidents.length} incidents
+      </span>
+
+      <IncidentTable incidents={filteredIncidents} isFiltered={isFiltered && incidents.length > 0}/>
     </div>
   );
 }

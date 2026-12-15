@@ -2,20 +2,23 @@ import { useMemo } from "react";
 import type { Incident } from "../../../types/incident";
 import { PriorityBadge } from "./PriorityBadge";
 import { StatusBadge } from "./StatusBadge";
-import { Inbox } from "lucide-react";
+import { Inbox, SearchX } from "lucide-react";
 import { formatLocalDate, getLocalDateKey } from "../../../utils/date";
 
 interface IncidentTableProps {
   incidents: Incident[];
+  isFiltered: boolean;
 }
 
-export function IncidentTable({ incidents }: IncidentTableProps) {
+export function IncidentTable({ incidents, isFiltered }: IncidentTableProps) {
   const sortedIncidents = useMemo(() => {
     return [...incidents].sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
   }, [incidents]);
+
+  const EmptyIcon = isFiltered ? SearchX : Inbox;
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6">
@@ -89,18 +92,22 @@ export function IncidentTable({ incidents }: IncidentTableProps) {
               <tr>
                 <td colSpan={6} className="py-12 text-center">
                   <div className="flex flex-col items-center gap-2">
-                    <Inbox
+                    <EmptyIcon
                       size={30}
                       aria-hidden="true"
                       className="text-slate-400"
                     />
 
                     <div className="text-sm font-medium text-slate-700">
-                      No incidents yet
+                      {isFiltered
+                        ? "No matching incidents"
+                        : "No incidents yet"}
                     </div>
 
                     <div className="text-xs text-slate-500">
-                      New Incidents will appear here once they are reported
+                      {isFiltered
+                        ? "Try adjusting your search or filters."
+                        : "New incidents will appear here once they are reported."}
                     </div>
                   </div>
                 </td>

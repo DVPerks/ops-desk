@@ -6,24 +6,27 @@ interface IncidentFiltersProps {
   onChange: (filters: IncidentFilterValues) => void;
 }
 
-const labelClasses =
-  "block text-sm font-medium text-slate-700 mb-1";
+const labelClasses = "block text-sm font-medium text-slate-700 mb-1";
 
 const selectClasses =
   "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600";
 
-export function IncidentFilters({
-  filters,
-  onChange,
-}: IncidentFiltersProps) {
+export function IncidentFilters({ filters, onChange }: IncidentFiltersProps) {
+  const hasActiveFilters =
+    filters.search !== "" ||
+    filters.status !== "all" ||
+    filters.priority !== "all" ||
+    filters.category !== "all";
+
+  const handleClearFilters = () => {
+    onChange({ search: "", status: "all", priority: "all", category: "all" });
+  };
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {/* Search */}
       <div>
-        <label
-          htmlFor="incident-search"
-          className={labelClasses}
-        >
+        <label htmlFor="incident-search" className={labelClasses}>
           Search incidents
         </label>
 
@@ -52,10 +55,7 @@ export function IncidentFilters({
 
       {/* Status */}
       <div>
-        <label
-          htmlFor="incident-status"
-          className={labelClasses}
-        >
+        <label htmlFor="incident-status" className={labelClasses}>
           Status
         </label>
 
@@ -81,10 +81,7 @@ export function IncidentFilters({
 
       {/* Priority */}
       <div>
-        <label
-          htmlFor="incident-priority"
-          className={labelClasses}
-        >
+        <label htmlFor="incident-priority" className={labelClasses}>
           Priority
         </label>
 
@@ -109,10 +106,7 @@ export function IncidentFilters({
 
       {/* Category */}
       <div>
-        <label
-          htmlFor="incident-category"
-          className={labelClasses}
-        >
+        <label htmlFor="incident-category" className={labelClasses}>
           Category
         </label>
 
@@ -135,6 +129,17 @@ export function IncidentFilters({
           <option value="infrastructure">Infrastructure</option>
           <option value="other">Other</option>
         </select>
+      </div>
+
+      <div className="col-span-full flex justify-end">
+        <button
+          type="button"
+          onClick={handleClearFilters}
+          disabled={!hasActiveFilters}
+          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+        >
+          Clear Filters
+        </button>
       </div>
     </div>
   );
