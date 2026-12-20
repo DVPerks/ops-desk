@@ -1,12 +1,14 @@
 // App.tsx — The Route Configuration
 import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
 import { AppLayout }  from "./components/layout/AppLayout";
+import CreateIncidentPage from "./pages/CreateIncidentPage";
 import DashboardPage from "./pages/DashboardPage";
 import IncidentsPage from "./pages/IncidentsPage";
 import TeamsPage from "./pages/TeamsPage";
 import UsersPage from "./pages/UsersPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import IncidentDetailsPage from "./pages/IncidentDetailsPage";
 
 const routes: RouteObject[] = [
   {
@@ -22,6 +24,16 @@ const routes: RouteObject[] = [
         path: "incidents", 
         element: <IncidentsPage />,
         handle: { title: "Incidents" },
+      },
+      {
+        path: "incidents/new",
+        element: <CreateIncidentPage />,
+        handle: { title: "New incident" },
+      },
+      {
+        path: "incidents/:incidentId",
+        element: <IncidentDetailsPage />,
+        handle: { title: "Incident details" },
       },
       { 
         path: "teams", 

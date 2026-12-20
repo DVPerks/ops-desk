@@ -1,89 +1,61 @@
 # OpsDesk
 
-OpsDesk is a full-stack IT incident management platform **in development**, designed to help organizations report, assign, investigate, resolve, and track technical incidents through a centralized workspace.
+OpsDesk is a full-stack IT incident management application in development. It provides a centralized workspace for reporting, investigating, tracking, and resolving technical incidents.
 
-Inspired by enterprise service desk platforms, OpsDesk focuses on maintainable application architecture, accessible interfaces, secure workflows, and relational data management. The project is being developed incrementally, beginning with the React frontend and progressing toward a Node.js API and PostgreSQL database.
+Built as a portfolio project, OpsDesk demonstrates React and TypeScript frontend architecture, C# and ASP.NET Core REST API development, shared UI components, server-side validation, and maintainable application design. The next major milestone is persistent relational data storage with Entity Framework Core.
 
 ## Project status
 
-**Current milestone: OPS-003 — Dashboard and typed mock data**
+**Current milestone: End-to-end incident CRUD and reusable UI components**
 
-OpsDesk currently provides a frontend dashboard backed by fictional incident records. The application shell, responsive navigation, dashboard metrics, recent incidents table and an initial incident activity chart are implemented in submitted source. The chart is undergoing styling and accessibility work. The API, authentication, persistence and incident editing workflows are not implemented yet.
+The React client communicates with an ASP.NET Core Web API. Incident records are currently stored in memory on the server, rather than in the frontend's mock data. Creating, resolving, and deleting incidents updates the shared application state after the server confirms the operation.
 
-| Area | Status |
+| Feature | Status |
 | --- | --- |
-| React, TypeScript, Vite, Tailwind CSS, React Router | Implemented |
-| Shared shell, desktop navigation, mobile drawer and backdrop | Implemented; keyboard/focus QA pending |
-| Typed incident records and mock data | Implemented; final type/fixture consistency check pending |
-| Dashboard statistics and recent incidents | Implemented in source |
-| Reusable status and priority badges; recent incidents empty state | Implemented in source |
-| Seven-day activity aggregation and Recharts integration | Implemented in chart source; final page wiring and styling verification pending |
-| Incident list, detail, creation and editing | Planned |
-| API, authentication, PostgreSQL, tests and deployment | Planned |
+| Responsive application shell and navigation | Implemented |
+| Dashboard statistics, recent incidents, and seven-day activity chart | Implemented |
+| Incident table with search, sorting, and filtering | Implemented |
+| Incident creation form and details page | Implemented |
+| ASP.NET Core controller-based CRUD API | Implemented |
+| DTOs, request validation, service interface, and dependency injection | Implemented |
+| React-to-API integration and asynchronous mutation handling | Implemented |
+| Reusable Button, Card, Badge, and Modal components | Implemented; browser and keyboard QA ongoing |
+| Relational database and Entity Framework Core migrations | Next milestone |
+| Authentication, authorization, assignments, comments, and activity history | Planned |
+| Deployment, CI/CD, and broader automated coverage | Planned |
 
-The latest submitted source and development discussion inform this status. A complete repository build, browser verification, and accessibility audit have not been independently performed. See [design specification](docs/opsdesk-design-spec-v1.2.md) for implementation details and remaining acceptance criteria.
+**Development limitation:** records persist across browser refreshes while the API process is running, but restart from seed data when the backend restarts. No production database, authenticated user management, or public deployment is claimed.
 
-## Current dashboard
+## Features
 
-- **Open incidents:** records with `status === "open"`.
-- **Critical incidents:** critical-priority records that are neither resolved nor closed.
-- **In progress:** records with `status === "in-progress"`.
-- **Resolved this week:** resolved or closed records with a valid resolution timestamp between local Monday midnight and the current time.
-- **Recent incidents:** up to five records ordered by descending creation time, with readable priority/status badges, a link to the incident list and an empty-state message.
-- **Incident activity:** a responsive grouped bar chart in development, showing reported and resolved counts for the last seven local calendar days, including zero-activity days. The chart uses a date-keyed `Map` to aggregate counts efficiently.
+### Dashboard
 
-The dashboard consumes static fixtures, not live organizational data. Time-based metrics naturally change as fixture dates age. Resolution metrics use the current incident record and its stored resolution timestamp; a complete event history will be introduced later.
+- Open, critical, in-progress, and resolved-this-week incident counts.
+- Recent incidents, ordered by creation timestamp.
+- Seven-day incident activity visualization with reported and resolved counts.
+- Local-calendar date handling and date-keyed aggregation that includes days with no activity.
 
-## Project scope
+Dashboard metrics are derived from the shared incident records. Resolution counts currently reflect the stored resolution timestamp, not a complete historical log of repeated status transitions.
 
-### Core features (MVP)
+### Incident management
 
-- **Dashboard:** display incident counts by status and priority, recent incidents, and resolution activity.
-- **Incident management:** create, view, edit, assign, prioritize, and resolve incidents.
-- **Search and filtering:** search incident records, filter by status, priority, or assignee, and support sorting and pagination.
-- **Collaboration:** add comments and maintain a chronological incident activity history.
-- **Team and user management:** organize users into teams and assign responsibility for incidents.
-- **Authentication and authorization:** secure access using role-based and record-level permissions enforced by the API.
-- **Data persistence:** store users, teams, incidents, comments, and activity records in PostgreSQL.
-- **Responsive and accessible UI:** support desktop and mobile workflows, keyboard navigation, and assistive technologies.
+- Search and filter incidents by status, priority, and category.
+- View status and priority badges, formatted dates, and assignment information.
+- Report new incidents using a validated creation form.
+- Open a dedicated incident details page, including description, metadata, and timestamps.
+- Resolve incidents through the API, using server-generated status and timestamp updates.
+- Delete incidents after an explicit confirmation.
+- Display request failures and pending action states; initial loading, empty, and not-found states are handled where applicable.
 
-### Advanced features
+### Reusable UI
 
-- Interactive Kanban board for incident workflows.
-- Real-time notifications and incident updates using WebSockets.
-- Analytics, reporting, and CSV export.
-- Administrative audit logs.
-- Optimistic concurrency control to detect conflicting edits.
-- Optimistic UI updates with rollback when requests fail.
+- Responsive navigation, shared page layout, and route-aware headings.
+- Reusable buttons with primary, secondary, and destructive variants.
+- Composable cards and card content/header components.
+- Reusable status and priority badges.
+- A confirmation modal based on the native HTML dialog element.
 
-## User roles
-
-The following permissions define the intended authorization model. They are not yet implemented.
-
-| Role | Responsibilities |
-| --- | --- |
-| Reporter | Report incidents, view and comment on their own incidents. |
-| Analyst | View team incidents, investigate and update assigned incidents. |
-| Manager | Manage team incidents, assign work, set priorities, and monitor team performance. |
-| Administrator | Manage users, teams, permissions, and organization-wide records. |
-
-Authorization will be enforced on the server. Hiding a UI control will not be treated as a security boundary.
-
-## Incident workflow
-
-```text
-Open -> Assigned -> In Progress -> Resolved -> Closed
-                      ^                         |
-                      |------ Reopened ---------|
-```
-
-Planned business rules:
-
-- An assignment requires an assignee who belongs to the incident's owning team.
-- Resolving an incident requires a resolution summary.
-- Authorized managers or administrators may reopen closed incidents with an assignee and a recorded reason.
-- Every status transition records the actor and timestamp.
-- Incident updates and their corresponding history records should be written atomically where appropriate.
+Keyboard behavior, focus management, contrast, and responsive layouts remain ongoing accessibility QA work.
 
 ## Technology stack
 
@@ -91,85 +63,120 @@ Planned business rules:
 | --- | --- | --- |
 | Frontend | React, TypeScript | In use |
 | Build tooling | Vite | In use |
-| Routing | React Router (Data Mode) | In use |
-| Styling | Tailwind CSS v4 | In use |
-| Icons | Lucide React | In use |
-| Data visualization | Recharts | In use in chart source |
-| Local UI state | React hooks and typed props | In use |
-| Server state | TanStack Query | Proposed |
-| Forms and validation | React Hook Form, Zod | Proposed |
-| Backend | Node.js, Express, TypeScript | Planned |
-| Database | PostgreSQL | Planned |
-| Data access | Prisma ORM and parameterized SQL | Proposed |
-| Real-time communication | Socket.IO | Proposed |
-| API documentation | OpenAPI | Proposed |
-| Testing | Vitest, React Testing Library, Supertest, Playwright | Proposed |
-| DevOps | Docker, GitHub Actions | Proposed |
+| Routing | React Router, Data Mode | In use |
+| Styling | Tailwind CSS v4, Lucide React | In use |
+| Data visualization | Recharts | In use |
+| Shared frontend state | React Context and hooks | In use |
+| HTTP integration | Fetch API, JSON, Vite development proxy | In use |
+| Backend | C#, ASP.NET Core Web API, .NET 10 | In use |
+| API validation | DTOs and Data Annotations | In use |
+| Backend architecture | Services, interfaces, dependency injection | In use |
+| Frontend testing | Vitest | In use |
+| Data access | Entity Framework Core | Planned |
+| Database | Relational SQL database (provider to be selected) | Planned |
+| Authentication and authorization | ASP.NET Core authentication and role-based permissions | Planned |
+| Integration testing and deployment | .NET testing tooling, CI/CD, hosting | Planned |
 
-Additional libraries will be introduced when they address an actual project requirement. Proposed tooling may change as development progresses.
+The original Node.js/Express backend proposal has been replaced by C# and ASP.NET Core. The frontend remains React and TypeScript.
 
 ## Application architecture
 
-OpsDesk is designed as a client-server application with a separate frontend and backend in a single repository. The planned backend is a modular monolith with a clear separation between HTTP handlers, business logic, and data access.
-
 ```mermaid
 flowchart TD
-    UI[React + TypeScript client]
-    API[Node.js + Express REST API - planned]
-    MW[Authentication and validation middleware]
-    SVC[Incident and user services]
-    DAL[Data access layer]
-    DB[(PostgreSQL - planned)]
-
-    UI <-->|HTTP / JSON| API
-    API --> MW
-    MW --> SVC
-    SVC --> DAL
-    DAL --> DB
+    P["React pages and reusable UI"] --> C["Incident context/provider"]
+    C --> A["Frontend incident API module"]
+    A <-->|HTTP / JSON| V["ASP.NET Core controllers"]
+    V --> I["IIncidentService"]
+    I --> S["IncidentService"]
+    S --> M["In-memory incident collection"]
+    S -. Future .-> E["Entity Framework Core"]
+    E -. Future .-> DB[("Relational SQL database")]
 ```
 
-### Frontend architecture
+### Frontend
 
-The application uses React Router's `createBrowserRouter` and nested routes to maintain a shared application shell. The currently matched child route renders through `Outlet`, while route `handle` metadata supplies the contextual header title through `useMatches`.
+React Router renders pages within a persistent application shell. The IncidentProvider manages shared incident state and coordinates HTTP requests through an API module. Feature-specific components compute derived data and present incident records.
 
-```text
-App (RouterProvider)
-└── AppLayout
-    ├── Sidebar
-    └── Content container
-        ├── Header
-        └── main
-            └── Outlet
-                └── Current page
+- **API module:** request configuration, HTTP status checking, JSON parsing, and CRUD calls.
+- **IncidentProvider:** loading and error state, data retrieval with request cancellation, and immutable state updates after successful mutations.
+- **Pages:** routing, form state, user interactions, and error presentation.
+- **UI components:** reusable presentation and accessibility patterns.
+
+Mutations use pessimistic updates: the client waits for API success before changing its local copy of the incident collection. The backend remains the source of truth.
+
+### Backend
+
+- **Controllers:** define REST routes, accept and validate request data, invoke services, and return appropriate HTTP responses.
+- **DTOs:** restrict the fields clients can submit and validate supported values.
+- **Services:** own incident business logic, status rules, ID and timestamp generation, and temporary storage.
+- **Interfaces and dependency injection:** decouple controllers from the concrete incident service.
+
+The current in-memory service is registered as a singleton so records are shared between HTTP requests. Collection operations are synchronized, and the service returns copied incident objects rather than exposing mutable internal storage. The planned EF Core implementation will replace the in-memory collection and move the database-backed service to an appropriate scoped lifetime.
+
+## REST API
+
+The development API is accessible at `http://localhost:5255/api/incidents` with the current launch configuration.
+
+| Method | Endpoint | Successful response |
+| --- | --- | --- |
+| GET | `/api/incidents` | 200 — all incidents |
+| GET | `/api/incidents/{id}` | 200 — incident details |
+| POST | `/api/incidents` | 201 — created incident and Location header |
+| PATCH | `/api/incidents/{id}/status` | 200 — updated incident |
+| DELETE | `/api/incidents/{id}` | 204 — no content |
+
+Invalid DTO data produces a 400 response. Requests for missing incidents return 404 where applicable.
+
+### Create an incident
+
+```json
+{
+  "title": "Unable to access VPN",
+  "description": "Employee cannot connect to the corporate VPN.",
+  "priority": "high",
+  "category": "network",
+  "reporterId": "USR-001"
+}
 ```
 
-- **App:** route definitions and metadata.
-- **AppLayout:** shared layout and mobile navigation state.
-- **Sidebar:** typed navigation configuration, active route styling, and navigation links.
-- **Header:** route-aware title, mobile menu control, and profile/notification placeholders.
-- **Pages:** route-specific content and workflows.
+The server generates the incident ID, defaults the status to `open`, and sets creation and update timestamps.
 
-Mobile navigation state is lifted into `AppLayout`, with explicit open and close callbacks passed to child components. React Router remains the source of truth for active navigation and page titles.
+Current priorities: `critical`, `high`, `medium`, `low`.
 
-The dashboard receives typed incident records through props. Feature components derive statistics, sort recent records without mutating the input, and aggregate activity into local date buckets. A generic `Badge` controls presentation while `PriorityBadge` and `StatusBadge` translate domain values into labels and color variants. The activity chart stores references to newly created buckets in a `Map`, so updates are reflected in the original array passed to Recharts. For N incidents and D days, this approach typically takes O(N + D) time and O(D) additional space, rather than O(N × D) repeated array searches. See the design specification for date handling and edge cases.
+Current categories: `hardware`, `software`, `network`, `security`, `infrastructure`, `other`.
 
-### Planned relational data model
+### Update status
 
-| Entity | Purpose |
-| --- | --- |
-| Users | Accounts and access roles |
-| Teams | Organizational groups |
-| Team members | User-to-team membership relationships |
-| Incidents | Incident details, ownership, priority, status, and timestamps |
-| Comments | Incident discussion |
-| Incident activity | Status changes, assignments, and other workflow events |
-| Audit logs | Administrative and security-relevant actions |
+```json
+{
+  "status": "resolved"
+}
+```
 
-The database design will use primary and foreign keys, constraints, migrations, indexes, and transactions as appropriate. Final schema details will be established during backend development.
+Supported statuses: `open`, `assigned`, `in-progress`, `resolved`, `closed`.
+
+A status change updates `updatedAt`. Moving to a completed status sets a resolution timestamp if one is not already present. Closing an already resolved incident preserves the original resolution timestamp; reopening clears it. Re-submitting the same status does not change its timestamps.
+
+Strict transition rules, authenticated reporter identity, record-level authorization, audit history, and resolution summaries are planned improvements. The current API is for local development using fictional data.
+
+## Application routes
+
+| Route | Purpose | Status |
+| --- | --- | --- |
+| `/` | Dashboard | Implemented |
+| `/incidents` | Incident list | Implemented |
+| `/incidents/new` | Create an incident | Implemented |
+| `/incidents/:incidentId` | Incident details and actions | Implemented |
+| `/teams` | Team management | Placeholder |
+| `/users` | User management | Placeholder |
+| `/settings` | Application preferences | Placeholder |
+| `*` | Not-found route | QA follow-up |
+| `/login` | Authentication | Planned |
+| `/analytics`, `/audit-log` | Reporting and administrative history | Advanced scope |
 
 ## Repository structure
 
-The current frontend organization and intended expansion are shown below. The chart is being integrated into the dashboard; server and shared packages are future work.
+Representative structure; nonessential generated files and individual test files are omitted.
 
 ```text
 ops-desk/
@@ -177,128 +184,153 @@ ops-desk/
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── layout/
-│   │   │   │   ├── AppLayout.tsx
-│   │   │   │   ├── Header.tsx
-│   │   │   │   └── Sidebar.tsx
 │   │   │   └── ui/
-│   │   │       └── Badge.tsx
-│   │   ├── data/
-│   │   │   └── mockIncidents.ts
+│   │   │       ├── Badge.tsx
+│   │   │       ├── Button.tsx
+│   │   │       ├── Card.tsx
+│   │   │       └── Modal.tsx
 │   │   ├── features/
-│   │   │   ├── dashboard/components/
-│   │   │   │   ├── DashboardStats.tsx
-│   │   │   │   ├── StatCard.tsx
-│   │   │   │   ├── IncidentActivityChart.tsx
-│   │   │   │   └── RecentIncidents.tsx
-│   │   │   └── incidents/components/
-│   │   │       ├── PriorityBadge.tsx
-│   │   │       └── StatusBadge.tsx
+│   │   │   ├── dashboard/
+│   │   │   └── incidents/
+│   │   │       ├── api/incidentsApi.ts
+│   │   │       ├── components/
+│   │   │       ├── context/
+│   │   │       ├── hooks/
+│   │   │       ├── types/
+│   │   │       └── utils/
 │   │   ├── pages/
 │   │   │   ├── DashboardPage.tsx
 │   │   │   ├── IncidentsPage.tsx
-│   │   │   ├── TeamsPage.tsx
-│   │   │   ├── UsersPage.tsx
-│   │   │   ├── SettingsPage.tsx
-│   │   │   └── NotFoundPage.tsx
+│   │   │   ├── CreateIncidentPage.tsx
+│   │   │   └── IncidentDetailsPage.tsx
 │   │   ├── types/incident.ts
-│   │   ├── utils/date.ts
-│   │   ├── App.tsx
-│   │   ├── main.tsx
-│   │   └── index.css
+│   │   ├── utils/
+│   │   └── App.tsx
 │   ├── package.json
 │   └── vite.config.ts
-├── server/                 # Planned Node.js API
-├── shared/                 # Optional future shared types and schemas
+├── server/
+│   ├── Controllers/
+│   │   └── IncidentsController.cs
+│   ├── DTOs/
+│   │   ├── CreateIncidentRequest.cs
+│   │   └── UpdateIncidentStatusRequest.cs
+│   ├── Models/
+│   │   └── Incident.cs
+│   ├── Services/
+│   │   ├── IIncidentService.cs
+│   │   └── IncidentService.cs
+│   └── Program.cs
 ├── docs/
-│   └── opsdesk-design-spec-v1.2.md
 └── README.md
 ```
-
-## Application routes
-
-| Route | Purpose | Scope |
-| --- | --- | --- |
-| `/` | Dashboard | Mock-data dashboard; chart integration in progress |
-| `/incidents` | Incident list | Placeholder |
-| `/teams` | Team management | Placeholder |
-| `/users` | User management | Placeholder |
-| `/settings` | Application preferences | Placeholder |
-| `*` | Not-found page | Pending wildcard verification |
-| `/incidents/new` | Create an incident | Planned |
-| `/incidents/:incidentId` | Incident details and activity | Planned |
-| `/login` | Authentication | Planned |
-| `/analytics` | Reports and analytics | Advanced |
-| `/audit-log` | Administrative audit history | Advanced |
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js and npm, using a Node.js version supported by the installed Vite version.
-- Git.
+- Git
+- Node.js and npm (a version supported by the installed Vite version)
+- .NET 10 SDK
 
-A database, API keys, and backend server are not required for the current frontend milestone. Recharts should be recorded in `client/package.json` and the npm lockfile for reproducible installs.
+A separate database or API key is not required for the current in-memory milestone.
 
-### Run locally
+### Start the backend
 
-From the root of your local OpsDesk repository:
+From the repository root, open a terminal:
+
+```bash
+cd server
+dotnet restore
+dotnet watch run
+```
+
+Use the URL printed by ASP.NET Core. The development configuration uses `http://localhost:5255`.
+
+### Start the frontend
+
+In a second terminal, from the repository root:
 
 ```bash
 cd client
-npm install
+npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, typically `http://localhost:5173`.
+If a compatible npm lockfile is unavailable, use `npm install` instead.
 
-### Production build
+Open the Vite URL, typically `http://localhost:5173`.
 
-From the `client` directory:
+The Vite `/api` proxy forwards requests to the ASP.NET Core backend. If the backend port changes, update the proxy target in `client/vite.config.ts`. Both servers need to remain running. This proxy is a local development configuration, not a production deployment strategy.
+
+### Verify the API connection
+
+Open `http://localhost:5173/api/incidents` while both servers are running. A successful request returns the JSON incident collection through the Vite proxy.
+
+## Building and testing
+
+From `client/`:
 
 ```bash
+npm run lint
+npm run test:run
 npm run build
-npm run preview
 ```
 
-Run `npm run` to view the available project scripts, including any configured linting command. If the lockfile is committed and synchronized with `package.json`, `npm ci` is an alternative to `npm install` for clean installs. Backend setup instructions and environment variable documentation will be added when the API and database are implemented.
+From `server/`:
 
-## Engineering standards
+```bash
+dotnet build
+```
 
-- **Type safety:** use strict TypeScript, typed component contracts, and runtime validation at untrusted data boundaries.
-- **Maintainability:** keep component responsibilities focused, avoid unnecessary abstractions, and use consistent design tokens and naming conventions.
-- **Accessibility:** target WCAG 2.2 AA, including semantic landmarks, accessible names, visible focus, adequate contrast, and keyboard-operable navigation. Compliance has not yet been verified.
-- **Responsive design:** support desktop and mobile layouts without unintended page-wide horizontal overflow.
-- **Security:** enforce server-side authorization, validate requests, use parameterized queries, and keep secrets out of version control.
-- **Reliability:** provide loading, empty, success, and error states; use transactions for related writes and handle request failures.
-- **Testing:** cover critical frontend interactions, API workflows, authorization rules, and end-to-end scenarios as the features are implemented.
-- **Privacy:** use fictional incident records and demo accounts; do not include real organization or personal data in public demonstrations.
+On Windows, stop the running API process before building separately if the executable is locked.
+
+Frontend unit tests cover dashboard incident activity aggregation and incident filtering, including date boundaries, empty collections, invalid timestamps, and input immutability. API requests and frontend workflows have been developed and exercised manually; automated backend integration tests and full browser regression tests remain planned. Run the commands above for the current repository's results.
+
+Recommended end-to-end checks:
+
+- Load incidents from the API and verify dashboard metrics.
+- Create a valid incident and reject invalid requests.
+- Open incident details by URL and refresh the page.
+- Resolve an open incident and verify server-generated timestamps.
+- Cancel deletion, then confirm deletion and verify the record is removed.
+- Check missing incident, loading, and API error states.
+- Check keyboard navigation, modal focus, and mobile layouts.
+
+## Planned relational data model
+
+| Entity | Purpose |
+| --- | --- |
+| Incidents | Incident data, status, priority, assignment, and timestamps |
+| Users | Accounts and roles |
+| Teams | Organizational groups |
+| Team members | User-to-team membership relationships |
+| Comments | Incident discussion |
+| Incident activity | Status transitions, assignments, and other workflow events |
+| Audit logs | Administrative and security-relevant actions |
+
+Database work will introduce EF Core, a relational provider, migrations, primary and foreign keys, constraints, appropriate indexes, and asynchronous data access. The first persistence milestone will store incidents across backend restarts; team and user relationships will follow.
 
 ## Development roadmap
 
-| Ticket | Milestone | Status |
-| --- | --- | --- |
-| OPS-001 | Initialize React, TypeScript, Vite, Router, and Tailwind | Complete |
-| OPS-002 | Application shell, routing, responsive navigation | Implemented; accessibility and QA follow-up |
-| OPS-003 | Dashboard and typed mock data | In progress — chart styling, accessibility, QA |
-| OPS-004 | Incident list and detail pages | Planned |
-| OPS-005 | Incident creation, validation, and status workflows | Planned |
-| OPS-006 | Node.js/Express API and PostgreSQL integration | Planned |
-| OPS-007 | Authentication, authorization, and team/user management | Planned |
-| OPS-008 | Comments and activity history | Planned |
-| OPS-009 | Advanced filtering and Kanban board | Planned |
-| OPS-010 | Real-time notifications, analytics, and advanced workflows | Planned |
-| OPS-011 | Automated testing, CI/CD, and deployment hardening | Planned |
+| Milestone | Status |
+| --- | --- |
+| OPS-001 — React, TypeScript, Vite, routing, and styling | Implemented |
+| OPS-002 — Responsive application shell | Implemented; accessibility QA ongoing |
+| OPS-003 — Dashboard metrics, activity, and unit tests | Implemented |
+| OPS-004 — Incident list, filtering, and detail view | Implemented |
+| OPS-005 — Incident creation, validation, and status workflows | Implemented |
+| OPS-006A — ASP.NET Core API, services, DI, and client integration | Implemented |
+| OPS-006B — Entity Framework Core and SQL persistence | Next |
+| OPS-007 — Authentication, authorization, users, and teams | Planned |
+| OPS-008 — Comments and incident activity history | Planned |
+| OPS-009 — Pagination, advanced filtering, and workflow refinements | Planned |
+| OPS-010 — Notifications and analytics | Advanced |
+| OPS-011 — Broader testing, CI/CD, and deployment | Planned |
 
-The roadmap is incremental and may be revised as requirements evolve. Testing and accessibility are ongoing concerns, not activities reserved exclusively for the final milestone.
+See the [design specification](docs/opsdesk-design-spec-v1.2.md) for earlier scope and visual direction. It predates the ASP.NET Core migration; this README reflects the current implementation direction.
 
-## Deployment plan
+## Engineering objectives
 
-The project is intended to be developed with free, open-source tools. A potential portfolio deployment is Vercel for the React client, Render for the Node.js API, and Neon for hosted PostgreSQL. Hosting providers and free-tier availability will be evaluated at deployment time.
+OpsDesk emphasizes maintainable separation of concerns, strict TypeScript, reusable UI, REST semantics, server-side validation, dependency injection, and data integrity. Its goal is to demonstrate an end-to-end full-stack workflow rather than maximize feature count.
 
-No public production deployment is claimed at this stage.
-
-## Project objectives
-
-OpsDesk is a portfolio engineering project intended to demonstrate end-to-end application development: modern React and TypeScript architecture, accessible UI design, server-side business logic, REST API design, relational database modeling, and automated software quality practices.
-
-The emphasis is on building a maintainable application and documenting meaningful technical decisions rather than maximizing feature count or introducing unnecessary infrastructure.
+Additional production concerns include runtime validation of API responses, authentication and authorization, durable persistence, concurrency control, auditability, accessibility verification, and deployment configuration. The application uses fictional incident records and demo user IDs only.

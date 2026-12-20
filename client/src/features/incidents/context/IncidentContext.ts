@@ -1,13 +1,18 @@
 import { createContext } from "react";
-import type { Incident } from "../../../types/incident";
+import type { Incident, CreateIncidentRequest } from "../../../types/incident";
 
-export interface IncidentContextValue {
+interface IncidentContextValue {
   incidents: Incident[];
-  createIncident: (incident: Incident) => void;
-  resolveIncident: (incidentId: string) => void;
-  deleteIncident: (incidentId: string) => void;
+  isLoading: boolean;
+  error: string | null;
+
+  createIncident: (request: CreateIncidentRequest) => Promise<Incident>;
+
+  resolveIncident: (incidentId: string) => Promise<void>;
+
+  deleteIncident: (incidentId: string) => Promise<void>;
 }
 
-export const IncidentContext = createContext<
-  IncidentContextValue | undefined
->(undefined);
+export const IncidentContext = createContext<IncidentContextValue | undefined>(
+  undefined,
+);
