@@ -5,16 +5,28 @@ namespace OpsDesk.Api.Services;
 
 public interface IIncidentService
 {
-    IEnumerable<Incident> GetAll();
+  Task<IEnumerable<Incident>> GetAllAsync(
+    CancellationToken cancellationToken
+  );
 
-    Incident? GetById(string id);
+  Task<Incident?> GetByIdAsync(
+    string id,
+    CancellationToken cancellationToken
+  );
 
-    Incident Create(CreateIncidentRequest request);
+  Task<Incident> CreateAsync(
+    CreateIncidentRequest request,
+    CancellationToken cancellationToken
+  );
 
-    Incident? UpdateStatus(
-        string id,
-        UpdateIncidentStatusRequest request
-    );
+  Task<Incident?> UpdateStatusAsync(
+    string id,
+    UpdateIncidentStatusRequest request,
+    CancellationToken cancellationToken
+  );
 
-    bool Delete(string id);
-} 
+  Task<bool> DeleteAsync(
+    string id,
+    CancellationToken cancellationToken
+  );
+}

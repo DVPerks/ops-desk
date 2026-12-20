@@ -17,15 +17,22 @@ public class IncidentsController : ControllerBase
   }
 
   [HttpGet]
-  public ActionResult<IEnumerable<Incident>> Get()
+  public async Task<ActionResult<IEnumerable<Incident>>> Get(
+      CancellationToken cancellationToken)
   {
-    return Ok(_incidentService.GetAll());
+    var incidents = await _incidentService
+        .GetAllAsync(cancellationToken);
+
+    return Ok(incidents);
   }
 
   [HttpGet("{id}")]
-  public ActionResult<Incident> GetById(string id)
+  public async Task<ActionResult<Incident>> GetById(
+      string id,
+      CancellationToken cancellationToken)
   {
-    var incident = _incidentService.GetById(id);
+    var incident = await _incidentService
+        .GetByIdAsync(id, cancellationToken);
 
     if (incident is null)
     {
@@ -36,23 +43,28 @@ public class IncidentsController : ControllerBase
   }
 
   [HttpPost]
-  public ActionResult<Incident> Create(CreateIncidentRequest request)
+  public async Task<ActionResult<Incident>> Create(
+      CreateIncidentRequest request,
+      CancellationToken cancellationToken)
   {
-    var incident = _incidentService.Create(request);
+    var incident = await _incidentService
+        .CreateAsync(request, cancellationToken);
 
     return CreatedAtAction(
-      nameof(GetById),
-      new { id = incident.Id },
-      incident
+        nameof(GetById),
+        new { id = incident.Id },
+        incident
     );
   }
 
   [HttpPatch("{id}/status")]
-  public ActionResult<Incident> UpdateStatus(
-    string id,
-    UpdateIncidentStatusRequest request)
+  public async Task<ActionResult<Incident>> UpdateStatus(
+      string id,
+      UpdateIncidentStatusRequest request,
+      CancellationToken cancellationToken)
   {
-    var incident = _incidentService.UpdateStatus(id, request);
+    var incident = await _incidentService
+        .UpdateStatusAsync(id, request, cancellationToken);
 
     if (incident is null)
     {
@@ -63,9 +75,12 @@ public class IncidentsController : ControllerBase
   }
 
   [HttpDelete("{id}")]
-  public IActionResult Delete(string id)
+  public async Task<IActionResult> Delete(
+      string id,
+      CancellationToken cancellationToken)
   {
-    var deleted = _incidentService.Delete(id);
+    var deleted = await _incidentService
+        .DeleteAsync(id, cancellationToken);
 
     if (!deleted)
     {
