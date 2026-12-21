@@ -34,10 +34,21 @@ public class IncidentService : IIncidentService
         );
   }
 
-  public async Task<Incident> CreateAsync(
-      CreateIncidentRequest request,
-      CancellationToken cancellationToken)
+  public async Task<Incident?> CreateAsync(
+    CreateIncidentRequest request,
+    CancellationToken cancellationToken)
   {
+    var reporterExists = await _context.Users
+        .AnyAsync(
+            user => user.Id == request.ReporterId,
+            cancellationToken
+        );
+
+    if (!reporterExists)
+    {
+      return null;
+    }
+
     var now = DateTimeOffset.UtcNow;
 
     var incident = new Incident

@@ -5,7 +5,7 @@ import CreateIncidentPage from "./pages/CreateIncidentPage";
 import DashboardPage from "./pages/DashboardPage";
 import IncidentsPage from "./pages/IncidentsPage";
 import TeamsPage from "./pages/TeamsPage";
-import UsersPage from "./pages/UsersPage";
+import UsersPage from "./pages/UsersPage.tsx"
 import SettingsPage from "./pages/SettingsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import IncidentDetailsPage from "./pages/IncidentDetailsPage";

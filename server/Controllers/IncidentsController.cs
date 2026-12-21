@@ -50,6 +50,14 @@ public class IncidentsController : ControllerBase
     var incident = await _incidentService
         .CreateAsync(request, cancellationToken);
 
+    if (incident is null)
+    {
+      return BadRequest(new
+      {
+        message = "Reporter does not exist."
+      });
+    }
+
     return CreatedAtAction(
         nameof(GetById),
         new { id = incident.Id },

@@ -14,7 +14,7 @@ public interface IIncidentService
     CancellationToken cancellationToken
   );
 
-  Task<Incident> CreateAsync(
+  Task<Incident?> CreateAsync(
     CreateIncidentRequest request,
     CancellationToken cancellationToken
   );

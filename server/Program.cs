@@ -12,6 +12,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IIncidentService, IncidentService>();
 
+builder.Services.AddScoped<IDirectoryService, DirectoryService>();
+
 var connectionString =
     builder.Configuration.GetConnectionString("OpsDesk")
     ?? throw new InvalidOperationException(
@@ -37,6 +39,8 @@ if (app.Configuration.GetValue<bool>("seed-demo"))
 
     var context = scope.ServiceProvider
         .GetRequiredService<OpsDeskDbContext>();
+
+    await DemoReferenceSeeder.SeedAsync(context);
 
     var count = await DemoIncidentSeeder.SeedAsync(context);
 

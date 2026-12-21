@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OpsDesk.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5ecf2aa60ec8081f9ea36c98ddae3c5e2f80a78e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9aa744150591b5edb4e663964c756b6eba4dff60")]
 [assembly: System.Reflection.AssemblyProductAttribute("OpsDesk.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OpsDesk.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
